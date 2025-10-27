@@ -6,7 +6,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
@@ -55,6 +58,12 @@ fun GeoQuiz(modifier: Modifier = Modifier) {
     var correctCount by remember { mutableIntStateOf(0) }
 
     val currentQuestion = questions[currentIndex]
+    val totalQuestions = questions.size
+
+    fun handleAnswer(userAnswer: Boolean) {
+        if (userAnswer == currentQuestion.answer) correctCount++
+        isAnswered = true
+    }
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -64,17 +73,23 @@ fun GeoQuiz(modifier: Modifier = Modifier) {
         Text(text = currentQuestion.text, modifier = Modifier.padding(16.dp))
 
         if (!isAnswered) {
-            Button(onClick = {
-                if (true == currentQuestion.answer) correctCount++
-                isAnswered = true
-            }) {
-                Text("True")
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Button(onClick = { handleAnswer(true) }) {
+                    Text("True")
+                }
+                Button(onClick = { handleAnswer(false) }) {
+                    Text("False")
+                }
             }
+        }
+
+        if (isAnswered && currentIndex < totalQuestions - 1) {
+            Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = {
-                if (false == currentQuestion.answer) correctCount++
-                isAnswered = true
+                currentIndex++
+                isAnswered = false
             }) {
-                Text("False")
+                Text("Next")
             }
         }
     }
