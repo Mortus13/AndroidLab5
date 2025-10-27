@@ -1,7 +1,6 @@
 package com.example.geoquiz
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.geoquiz.ui.theme.GeoQuizTheme
@@ -60,19 +58,13 @@ fun GeoQuiz(modifier: Modifier = Modifier) {
     var correctCount by remember { mutableIntStateOf(0) }
 
     val currentQuestion = questions[currentIndex]
-    val context = LocalContext.current
     val totalQuestions = questions.size
 
     fun handleAnswer(userAnswer: Boolean) {
-        if (userAnswer == currentQuestion.answer) correctCount++
-        isAnswered = true
-        if (currentIndex == totalQuestions - 1) {
-            Toast.makeText(
-                context,
-                "Правильных ответов: $correctCount из $totalQuestions",
-                Toast.LENGTH_LONG
-            ).show()
+        if (userAnswer == currentQuestion.answer) {
+            correctCount++
         }
+        isAnswered = true
     }
 
     Column(
@@ -80,9 +72,21 @@ fun GeoQuiz(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(text = currentQuestion.text, modifier = Modifier.padding(16.dp))
+        if (currentIndex < totalQuestions) {
+            if (!isAnswered || currentIndex < totalQuestions - 1) {
+                Text(
+                    text = currentQuestion.text,
+                    modifier = Modifier.padding(16.dp)
+                )
+            } else {
+                Text(
+                    text = "Правильных ответов: $correctCount из $totalQuestions",
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        }
 
-        if (!isAnswered) {
+        if (!isAnswered && currentIndex < totalQuestions) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(onClick = { handleAnswer(true) }) {
                     Text("True")
